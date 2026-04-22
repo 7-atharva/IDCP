@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Culture Page</title>
+  <style>
+    :root {
+      /* Light Theme Variables */
+      --bg-light: #f8fafc;
+      --panel-light: rgba(255,255,255,0.9);
+      --card-light: #ffffff;
+      --text-light: #14161a;
+      --muted-light: #212122;
+      --border-light: rgba(203,213,225,0.5);
+      --shadow-light: rgba(0,0,0,.08);
+      --overlay-light: rgba(255,255,255,.95);
+      
+      /* Dark Theme Variables */
+      --bg-dark: #0b1220;
+      --panel-dark: rgba(17,24,39,0.8);
+      --card-dark: #111827;
+      --text-dark: #f7f8fa;
+      --muted-dark: #dadde2;
+      --border-dark: rgba(255,255,255,0.1);
+      --shadow-dark: rgba(0,0,0,.4);
+      --overlay-dark: rgba(17,24,39,.9);
+      
+      /* Common Colors */
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      transition: all 0.3s ease;
+    }
+
+    /* Light Theme (Default) */
+    body {
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #cbd5e1 100%);
+      color: var(--text-light);
+    }
+
+    /* Dark Theme */
+    body.dark-theme {
+      background: radial-gradient(1200px 800px at 10% 0%, #0f1a2e 0%, #0b1220 60%, #080e19 100%);
+      color: var(--text-dark);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      position: relative;
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 60px;
+      height: 30px;
+      background: var(--accent);
+      border-radius: 25px;
+      border: none;
+      cursor: pointer;
+      z-index: 1000;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .toggle-slider {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .dark-theme .toggle-slider {
+      transform: translateX(30px);
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .header h1 {
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      font-size: 2.4rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      opacity: 0.8;
+    }
+
+    /* Panels */
+    .panel {
+      backdrop-filter: blur(15px);
+      border-radius: 18px;
+      transition: all 0.3s ease;
+    }
+
+    /* Light theme panels */
+    body:not(.dark-theme) .panel {
+      background: var(--panel-light);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 10px 25px var(--shadow-light), 0 4px 10px rgba(0,0,0,.05);
+    }
+
+    /* Dark theme panels */
+    body.dark-theme .panel {
+      background: var(--panel-dark);
+      border: 1px solid var(--border-dark);
+      box-shadow: 0 15px 35px var(--shadow-dark), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    /* Featured Gallery (Carousel) */
+    .carousel-section {
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+
+    .carousel-title {
+      text-align: center;
+      font-size: 2rem;
+      margin: 8px 0 24px 0;
+      font-weight: 700;
+    }
+
+    .carousel {
+      position: relative;
+      max-width: 980px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* Light theme carousel */
+    body:not(.dark-theme) .carousel {
+      box-shadow: 0 15px 35px rgba(0,0,0,.15);
+    }
+
+    /* Dark theme carousel */
+    body.dark-theme .carousel {
+      box-shadow: 0 20px 40px rgba(0,0,0,.6);
+    }
+
+    .carousel-container {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel-slides {
+      display: flex;
+      transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .slide {
+      min-width: 100%;
+      position: relative;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 480px;
+      object-fit: cover;
+      filter: brightness(1.05) contrast(1.05);
+    }
+
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.7));
+    }
+
+    .slide-content {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 30px 26px 26px;
+      color: white;
+      z-index: 1;
+    }
+
+    .slide-content h3 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .slide-content p {
+      color: #e8ebf0;
+      font-size: 1.2rem;
+    }
+
+    /* Navigation Buttons */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      z-index: 2;
+      backdrop-filter: blur(10px);
+      border: none;
+    }
+
+    /* Light theme nav buttons */
+    body:not(.dark-theme) .nav-btn {
+      background: rgba(211, 208, 208, 0.9);
+      color: var(--text-light);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 4px 12px rgba(0,0,0,.1);
+    }
+
+    body:not(.dark-theme) .nav-btn:hover {
+      background: var(--accent);
+      color: white;
+      transform: translateY(-50%) scale(1.06);
+      box-shadow: 0 8px 20px rgba(59,130,246,.25);
+    }
+
+    /* Dark theme nav buttons */
+    body.dark-theme .nav-btn {
+      background: rgba(17,24,39,0.8);
+      color: var(--text-dark);
+      border: 1px solid var(--border-dark);
+    }
+
+    body.dark-theme .nav-btn:hover {
+      background: var(--accent);
+      color: rgb(241, 241, 241);
+      transform: translateY(-50%) scale(1.06);
+      box-shadow: 0 8px 20px rgba(59,130,246,.4);
+    }
+
+    .prev-btn { left: 20px; }
+    .next-btn { right: 20px; }
+
+    /* Carousel Dots */
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      transition: all 0.2s;
+      cursor: pointer;
+      opacity: 0.6;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(59,130,246,.15);
+      transform: scale(1.2);
+      opacity: 1;
+    }
+
+    /* Light theme dots */
+    body:not(.dark-theme) .dot {
+      background: var(--muted-light);
+    }
+
+    /* Dark theme dots */
+    body.dark-theme .dot {
+      background: var(--muted-dark);
+    }
+
+    /* Photo Gallery Section */
+    .section-title {
+      text-align: center;
+      font-size: 1.8rem;
+      margin: 10px 0 20px 0;
+      font-weight: 700;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 12px;
+    }
+
+    .card {
+      position: relative;
+      height: 300px;
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      opacity: 0;
+      animation: fadeIn 0.6s ease forwards;
+      cursor: pointer;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.08s; }
+    .card:nth-child(2) { animation-delay: 0.16s; }
+    .card:nth-child(3) { animation-delay: 0.24s; }
+    .card:nth-child(4) { animation-delay: 0.32s; }
+    .card:nth-child(5) { animation-delay: 0.40s; }
+    .card:nth-child(6) { animation-delay: 0.48s; }
+
+    /* Light theme cards */
+    body:not(.dark-theme) .card {
+      background: var(--card-light);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 8px 25px var(--shadow-light);
+    }
+
+    body:not(.dark-theme) .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0,0,0,.15);
+    }
+
+    /* Dark theme cards */
+    body.dark-theme .card {
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      box-shadow: 0 12px 30px var(--shadow-dark);
+    }
+
+    body.dark-theme .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 25px 50px rgba(0,0,0,.6);
+    }
+
+    .card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(1.02) contrast(1.03) saturate(1.1);
+      transition: filter 0.45s ease, transform 0.45s ease;
+    }
+
+    .card:hover img {
+      filter: brightness(1.1) contrast(1.1) saturate(1.2);
+      transform: scale(1.05);
+    }
+
+    /* Badge */
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      letter-spacing: 0.3px;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+      z-index: 1;
+    }
+
+    /* Light theme badge */
+    body:not(.dark-theme) .badge {
+      background: rgba(255, 253, 253, 0.9);
+      color: var(--text-light);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    }
+
+    /* Dark theme badge */
+    body.dark-theme .badge {
+      background: rgba(17,24,39,0.8);
+      color: var(--text-dark);
+      border: 1px solid var(--border-dark);
+    }
+
+    /* Overlay */
+    .overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 24px;
+      transform: translateY(20px);
+      transition: transform 0.35s ease;
+    }
+
+    /* Light theme overlay */
+    body:not(.dark-theme) .overlay {
+      background: linear-gradient(180deg, rgba(255,255,255,0), var(--overlay-light));
+    }
+
+    body:not(.dark-theme) .overlay h4 {
+      color: var(--text-light);
+    }
+
+    body:not(.dark-theme) .overlay p {
+      color: var(--muted-light);
+    }
+
+    /* Dark theme overlay */
+    body.dark-theme .overlay {
+      background: linear-gradient(180deg, rgba(17,24,39,0), var(--overlay-dark));
+    }
+
+    body.dark-theme .overlay h4 {
+      color: var(--text-dark);
+    }
+
+    body.dark-theme .overlay p {
+      color: var(--muted-dark);
+    }
+
+    .card:hover .overlay {
+      transform: translateY(0);
+    }
+
+    .overlay h4 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .overlay p {
+      font-size: 0.95rem;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* LIGHTBOX STYLES (New) */
+    .lightbox-modal {
+        display: none; /* Hidden by default */
+        position: fixed;
+        z-index: 9999; /* Sits on top of everything */
+        padding-top: 50px;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.95); /* Black background */
+    }
+
+    .lightbox-content {
+        margin: auto;
+        display: block;
+        width: 80%;
+        max-width: 1000px;
+        max-height: 85vh;
+        object-fit: contain;
+        border: 3px solid white;
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        animation-name: zoom;
+        animation-duration: 0.4s;
+    }
+
+    #lightboxCaption {
+        margin: auto;
+        display: block;
+        width: 80%;
+        max-width: 700px;
+        text-align: center;
+        color: #ccc;
+        padding: 10px 0;
+        font-size: 20px;
+        font-family: sans-serif;
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 15px;
+        right: 35px;
+        color: #f1f1f1;
+        font-size: 50px;
+        font-weight: bold;
+        transition: 0.3s;
+        cursor: pointer;
+    }
+
+    .close-btn:hover,
+    .close-btn:focus {
+        color: #bbb;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    @keyframes zoom {
+      from {transform:scale(0)}
+      to {transform:scale(1)}
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .slide img { height: 350px; }
+      .nav-btn { width: 48px; height: 48px; font-size: 1.2rem; }
+      .gallery { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+      .card { height: 260px; }
+      .header h1 { font-size: 2rem; }
+      .theme-toggle { top: 15px; right: 15px; width: 50px; height: 25px; }
+      .toggle-slider { width: 19px; height: 19px; }
+      .dark-theme .toggle-slider { transform: translateX(25px); }
+      .lightbox-content { width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      .carousel-section { padding: 24px; }
+      .slide img { height: 280px; }
+      .header h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light theme">
+    <div class="toggle-slider">
+      <span id="toggleIcon">☀️</span>
+    </div>
+  </button>
+
+  <div class="container">
+    <div class="header">
+      <h1>A Celebration of Culture, Creativity & Colors</h1>
+      <p>Step into a world where tradition meets modern expression through the art of dance. From soulful performances to vibrant moves, every rhythm celebrates diversity and talent. Experience the energy, emotion, and elegance that unite us all on one stage.</p>
+    </div>
+
+    <style>
+      .header {
+        text-align: center;
+        margin: 20px auto 40px auto;
+        max-width: 900px;
+        padding: 15px;
+        animation: fadeInUp 1.2s ease-out;
+      }
+
+      .header h2 {
+        font-weight: 800;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        line-height: 1.2;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 50%, #8b5cf6 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+        letter-spacing: -0.5px;
+      }
+
+      .header p {
+        font-size: clamp(1rem, 2.1vw, 1.1rem);
+        line-height: 1.4;
+        opacity: 0.85;
+        font-weight: 400;
+        text-align: center;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 20px;
+        color: inherit;
+      }
+
+      body:not(.dark-theme) .header p { color: #475569; }
+      body.dark-theme .header p { color: #cbd5e1; }
+
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (max-width: 768px) {
+        .header { margin: 30px auto 50px auto; padding: 15px; }
+        .header h1 { margin-bottom: 16px; letter-spacing: -0.3px; }
+        .header p { padding: 0 10px; }
+      }
+
+      @media (max-width: 480px) {
+        .header { margin: 20px auto 40px auto; padding: 10px; }
+      }
+    </style>
+
+    <section class="panel carousel-section">
+      <h2 class="carousel-title">
+         Culture Events
+         <span class="full-underline extra-wide"></span>
+      </h2>
+
+      <style>
+        .carousel-title {
+            text-align: center;
+            font-size: 2rem;
+            margin: 8px 0 24px 0;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .full-underline {
+            display: block;
+            width: 180px;
+            height: 3px;
+            background: var(--accent);
+            margin: 8px auto 0;
+            border-radius: 2px;
+            animation: expandFull 1.2s ease-out;
+        }
+
+        .full-underline.extra-wide {
+            width: 220px;
+        }
+
+        @keyframes expandFull {
+            0% { width: 0; opacity: 0; }
+            100% { width: 220px; opacity: 1; }
+        }
+      </style>
+
+      <div class="carousel">
+        <div class="carousel-container">
+          <div class="carousel-slides" id="carouselSlides">
+            <div class="slide">
+              <img src="./galleries/calture/pic1.png" alt="Saraswati Pujan Ceremony" onerror="this.src='https://picsum.photos/866/564?random=11'">
+              <div class="slide-content">
+                <h3>Saraswati Pujan & Dignitaries</h3>
+                <p>Inaugural ceremony with honored guests and a traditional rangoli.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/calture/pic2.png" alt="Traditional Folk Dance Performance" onerror="this.src='https://picsum.photos/1100/480?random=12'">
+              <div class="slide-content">
+                <h3>Garba/Rajasthani Folk Dance</h3>
+                <p>Vibrant performance by students in colorful traditional attire.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/calture/pic5.jpg" alt="Himalayan/Tibetan Group Dance" onerror="this.src='https://picsum.photos/866/564?random=13'">
+              <div class="slide-content">
+                <h3>Himachali/Tibetan Group Dance</h3>
+                <p>A group dance featuring traditional robes from the Himalayan region.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/calture/pic4.1.png" alt="Classical Indian Dance" onerror="this.src='https://picsum.photos/1200/480?random=14'">
+              <div class="slide-content">
+                <h3>Classical Indian Dance</h3>
+                <p>A graceful solo performance in a traditional classical style.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/calture/pic3.png" alt="Solo Dance Performance" onerror="this.src='https://picsum.photos/1200/480?random=15'">
+              <div class="slide-content">
+                <h3>Expressive Solo Performance</h3>
+                <p>A dynamic solo dance by a student on the annual day stage.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/calture/pic6.jpg" alt="Featured 6" onerror="this.src='https://picsum.photos/1200/480?random=16'">
+              <div class="slide-content">
+                <h3>Island/Tribal Dance</h3>
+                <p>Energetic performance by male dancers in traditional islander or tribal costumes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="nav-btn prev-btn" onclick="changeSlide(-1)">❮</button>
+        <button class="nav-btn next-btn" onclick="changeSlide(1)">❯</button>
+      </div>
+      <div class="carousel-dots" id="carouselDots"></div>
+    </section>
+
+    <section class="panel" style="padding: 28px 28px 32px 28px;">
+      <h2 class="section-title">Photo Gallery</h2>
+      <div class="gallery">
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Saraswati Pujan</span>
+          <img src="./galleries/calture/pic1.png" alt="Photo of Dignitaries and Saraswati Pujan" onerror="this.src='https://picsum.photos/600/450?random=1'">
+          <figcaption class="overlay">
+            <h4>Inaugural Ceremony</h4>
+            <p>Honoring the goddess of knowledge and arts at the start of the event.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Folk Dance</span>
+          <img src="./galleries/calture/pic2.png" alt="Photo of Garba/Rajasthani Dancers" onerror="this.src='https://picsum.photos/540/430?random=2'">
+          <figcaption class="overlay">
+            <h4>Vibrant Regional Dance</h4>
+            <p>Students performing an energetic dance in regional folk attire.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Solo Performance</span>
+          <img src="./galleries/calture/pic3.png" alt="Photo of Solo Dancer in Red" onerror="this.src='https://picsum.photos/600/450?random=3'">
+          <figcaption class="overlay">
+            <h4>Dynamic Solo Dance</h4>
+            <p>An expressive performance showcasing skill and emotion.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Classical Dance</span>
+          <img src="./galleries/calture/pic4.png" alt="Photo of Classical Indian Dancer" onerror="this.src='https://picsum.photos/600/450?random=4'">
+          <figcaption class="overlay">
+            <h4>Traditional Classical Dance</h4>
+            <p>A beautiful depiction of a traditional Indian classical dance form.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Group Dance</span>
+          <img src="./galleries/calture/pic5.jpg" alt="Photo of Himalayan/Tibetan Group Dancers" onerror="this.src='https://picsum.photos/600/450?random=5'">
+          <figcaption class="overlay">
+            <h4>Himalayan Culture Dance</h4>
+            <p>Group performance promoting regional cultural diversity.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Island Dance</span>
+          <img src="./galleries/calture/pic6.jpg" alt="Photo 6 of Island/Tribal Dancers" onerror="this.src='https://picsum.photos/600/450?random=6'">
+          <figcaption class="overlay">
+            <h4>Island/Tribal Folk Dance</h4>
+            <p>A lively group performance with dancers in traditional leaf skirts.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+
+  <div id="myLightbox" class="lightbox-modal" onclick="closeFullView()">
+    <span class="close-btn" onclick="closeFullView()">&times;</span>
+    <img class="lightbox-content" id="img01">
+    <div id="lightboxCaption"></div>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const totalSlides = 6;
+
+    // Theme Toggle Functionality
+    const themeToggle = document.getElementById('themeToggle');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const body = document.body;
+
+    // Check for saved theme preference or default to light
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    
+    if (currentTheme === 'dark') {
+      body.classList.add('dark-theme');
+      toggleIcon.textContent = '🌙';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark-theme');
+      
+      if (body.classList.contains('dark-theme')) {
+        toggleIcon.textContent = '🌙';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        toggleIcon.textContent = '☀️';
+        localStorage.setItem('theme', 'light');
+      }
+    });
+
+    // Carousel Functions
+    function initCarousel() {
+      const dots = document.getElementById('carouselDots');
+      for (let i = 0; i < totalSlides; i++) {
+        const d = document.createElement('div');
+        d.className = 'dot' + (i === 0 ? ' active' : '');
+        d.onclick = () => goToSlide(i);
+        dots.appendChild(d);
+      }
+      startAutoPlay();
+    }
+
+    function updateCarousel() {
+      const slides = document.getElementById('carouselSlides');
+      const dots = document.querySelectorAll('.dot');
+      slides.style.transform = `translateX(-${currentSlide * 100}%)`;
+      dots.forEach((dot, idx) => dot.classList.toggle('active', idx === currentSlide));
+    }
+
+    function changeSlide(dir) {
+      currentSlide += dir;
+      if (currentSlide >= totalSlides) currentSlide = 0;
+      if (currentSlide < 0) currentSlide = totalSlides - 1;
+      updateCarousel();
+    }
+
+    function goToSlide(i) {
+      currentSlide = i;
+      updateCarousel();
+    }
+
+    // Auto-play functionality
+    let timer;
+    function startAutoPlay() {
+      timer = setInterval(() => changeSlide(1), 4200);
+    }
+    function stopAutoPlay() {
+      clearInterval(timer);
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', initCarousel);
+    document.querySelector('.carousel').addEventListener('mouseenter', stopAutoPlay);
+    document.querySelector('.carousel').addEventListener('mouseleave', startAutoPlay);
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+      if (e.key === 'ArrowRight') changeSlide(1);
+    });
+
+    // Touch support
+    let sx = 0, ex = 0;
+    document.querySelector('.carousel').addEventListener('touchstart', (e) => {
+      sx = e.changedTouches[0].screenX;
+    });
+    document.querySelector('.carousel').addEventListener('touchend', (e) => {
+      ex = e.changedTouches[0].screenX;
+      if (ex < sx - 50) changeSlide(1);
+      if (ex > sx + 50) changeSlide(-1);
+    });
+
+    // --- LIGHTBOX FUNCTIONS (New) ---
+    function openFullView(element) {
+        var modal = document.getElementById("myLightbox");
+        var modalImg = document.getElementById("img01");
+        var captionText = document.getElementById("lightboxCaption");
+        
+        // Find the image inside the clicked card
+        var img = element.querySelector("img");
+        
+        // Find the title (h4) inside the clicked card for the caption
+        var title = element.querySelector("h4");
+
+        if (img) {
+            modal.style.display = "block";
+            modalImg.src = img.src; // Set the popup image to the clicked image
+            
+            // Set caption if a title exists
+            if (title) {
+                captionText.innerHTML = title.innerText;
+            } else {
+                captionText.innerHTML = img.alt;
+            }
+        }
+    }
+
+    function closeFullView() {
+        var modal = document.getElementById("myLightbox");
+        modal.style.display = "none";
+    }
+  </script>
+</body>
+</html>

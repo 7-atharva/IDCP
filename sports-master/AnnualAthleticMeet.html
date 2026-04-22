@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Annual Athletic Meet</title>
+  <style>
+    :root {
+      /* Light Theme Variables */
+      --bg-light: #ffffff;
+      --panel-light: rgba(215, 215, 218, 0.856);
+      --card-light: #ffffff;
+      --text-light: #14161a;
+      --muted-light: #202020;
+      --border-light: rgba(203,213,225,0.5);
+      --shadow-light: rgba(0,0,0,.08);
+      --overlay-light: rgba(255,255,255,.95);
+      
+      /* Dark Theme Variables */
+      --bg-dark: #0b1220;
+      --panel-dark: rgba(17,24,39,0.8);
+      --card-dark: #111827;
+      --text-dark: #f7f8fa;
+      --muted-dark: #dadde2;
+      --border-dark: rgba(255,255,255,0.1);
+      --shadow-dark: rgba(0,0,0,.4);
+      --overlay-dark: rgba(17,24,39,.9);
+      
+      /* Common Colors */
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      transition: all 0.3s ease;
+    }
+
+    /* Light Theme (Default) */
+    body {
+      background: linear-gradient(135deg, #d5d9dd 0%, #e2e8f0 50%, #cbd5e1 100%);
+      color: var(--text-light);
+    }
+
+    /* Dark Theme */
+    body.dark-theme {
+      background: radial-gradient(1200px 800px at 10% 0%, #0f1a2e 0%, #0b1220 60%, #080e19 100%);
+      color: var(--text-dark);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      position: relative;
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 60px;
+      height: 30px;
+      background: var(--accent);
+      border-radius: 25px;
+      border: none;
+      cursor: pointer;
+      z-index: 1000;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .toggle-slider {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .dark-theme .toggle-slider {
+      transform: translateX(30px);
+    }
+
+    /* Panels */
+    .panel {
+      backdrop-filter: blur(15px);
+      border-radius: 18px;
+      transition: all 0.3s ease;
+    }
+
+    /* Light theme panels */
+    body:not(.dark-theme) .panel {
+      background: var(--panel-light);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 10px 25px var(--shadow-light), 0 4px 10px rgba(0,0,0,.05);
+    }
+
+    /* Dark theme panels */
+    body.dark-theme .panel {
+      background: var(--panel-dark);
+      border: 1px solid var(--border-dark);
+      box-shadow: 0 15px 35px var(--shadow-dark), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    /* Featured Gallery (Carousel) */
+    .carousel-section {
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+
+    .carousel {
+      position: relative;
+      max-width: 980px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* Light theme carousel */
+    body:not(.dark-theme) .carousel {
+      box-shadow: 0 15px 35px rgba(0,0,0,.15);
+    }
+
+    /* Dark theme carousel */
+    body.dark-theme .carousel {
+      box-shadow: 0 20px 40px rgba(0,0,0,.6);
+    }
+
+    .carousel-container {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel-slides {
+      display: flex;
+      transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .slide {
+      min-width: 100%;
+      position: relative;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 480px;
+      object-fit: cover;
+      filter: brightness(1.05) contrast(1.05);
+    }
+
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.7));
+    }
+
+    .slide-content {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 30px 26px 26px;
+      color: white;
+      z-index: 1;
+    }
+
+    .slide-content h3 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .slide-content p {
+      color: #fdfdff;
+      font-size: 1.2rem;
+    }
+
+    /* Navigation Buttons */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      z-index: 2;
+      backdrop-filter: blur(10px);
+      border: none;
+    }
+
+    /* Light theme nav buttons */
+    body:not(.dark-theme) .nav-btn {
+      background: rgba(211, 208, 208, 0.9);
+      color: var(--text-light);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 4px 12px rgba(0,0,0,.1);
+    }
+
+    body:not(.dark-theme) .nav-btn:hover {
+      background: var(--accent);
+      color: rgb(214, 210, 210);
+      transform: translateY(-50%) scale(1.06);
+      box-shadow: 0 8px 20px rgba(59,130,246,.25);
+    }
+
+    /* Dark theme nav buttons */
+    body.dark-theme .nav-btn {
+      background: rgba(17,24,39,0.8);
+      color: var(--text-dark);
+      border: 1px solid var(--border-dark);
+    }
+
+    body.dark-theme .nav-btn:hover {
+      background: var(--accent);
+      color: rgb(80, 74, 74);
+      transform: translateY(-50%) scale(1.06);
+      box-shadow: 0 8px 20px rgba(59,130,246,.4);
+    }
+
+    .prev-btn { left: 20px; }
+    .next-btn { right: 20px; }
+
+    /* Carousel Dots */
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      transition: all 0.2s;
+      cursor: pointer;
+      opacity: 0.6;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(59,130,246,.15);
+      transform: scale(1.2);
+      opacity: 1;
+    }
+
+    /* Light theme dots */
+    body:not(.dark-theme) .dot {
+      background: var(--muted-light);
+    }
+
+    /* Dark theme dots */
+    body.dark-theme .dot {
+      background: var(--muted-dark);
+    }
+
+    /* Photo Gallery Section */
+    .section-title {
+      text-align: center;
+      font-size: 1.8rem;
+      margin: 10px 0 20px 0;
+      font-weight: 700;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 12px;
+    }
+    
+    .gallery .card:last-child:nth-child(3n + 1) {
+      grid-column: 2 / 3;
+    }
+
+    .card {
+      position: relative;
+      height: 300px;
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      opacity: 0;
+      animation: fadeIn 0.6s ease forwards;
+      cursor: pointer;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.08s; }
+    .card:nth-child(2) { animation-delay: 0.16s; }
+    .card:nth-child(3) { animation-delay: 0.24s; }
+    .card:nth-child(4) { animation-delay: 0.32s; }
+    .card:nth-child(5) { animation-delay: 0.40s; }
+    .card:nth-child(6) { animation-delay: 0.48s; }
+
+    /* Light theme cards */
+    body:not(.dark-theme) .card {
+      background: var(--card-light);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 8px 25px var(--shadow-light);
+    }
+
+    body:not(.dark-theme) .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0,0,0,.15);
+    }
+
+    /* Dark theme cards */
+    body.dark-theme .card {
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      box-shadow: 0 12px 30px var(--shadow-dark);
+    }
+
+    body.dark-theme .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 25px 50px rgba(0,0,0,.6);
+    }
+
+    .card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(1.02) contrast(1.03) saturate(1.1);
+      transition: filter 0.45s ease, transform 0.45s ease;
+    }
+
+    .card:hover img {
+      filter: brightness(1.1) contrast(1.1) saturate(1.2);
+      transform: scale(1.05);
+    }
+
+    /* Badge */
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      letter-spacing: 0.3px;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+      z-index: 1;
+    }
+
+    /* Light theme badge */
+    body:not(.dark-theme) .badge {
+      background: rgba(240, 239, 239, 0.9);
+      color: var(--text-light);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    }
+
+    /* Dark theme badge */
+    body.dark-theme .badge {
+      background: rgba(17,24,39,0.8);
+      color: var(--text-dark);
+      border: 1px solid var(--border-dark);
+    }
+
+    /* Overlay */
+    .overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 24px;
+      transform: translateY(20px);
+      transition: transform 0.35s ease;
+    }
+
+    /* Light theme overlay */
+    body:not(.dark-theme) .overlay {
+      background: linear-gradient(180deg, rgba(255,255,255,0), var(--overlay-light));
+    }
+
+    body:not(.dark-theme) .overlay h4 {
+      color: var(--text-light);
+    }
+
+    body:not(.dark-theme) .overlay p {
+      color: var(--muted-light);
+    }
+
+    /* Dark theme overlay */
+    body.dark-theme .overlay {
+      background: linear-gradient(180deg, rgba(17,24,39,0), var(--overlay-dark));
+    }
+
+    body.dark-theme .overlay h4 {
+      color: var(--text-dark);
+    }
+
+    body.dark-theme .overlay p {
+      color: var(--muted-dark);
+    }
+
+    .card:hover .overlay {
+      transform: translateY(0);
+    }
+
+    .overlay h4 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .overlay p {
+      font-size: 0.95rem;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* LIGHTBOX (FULL SCREEN IMAGE) STYLES */
+    .lightbox-modal {
+        display: none; /* Hidden by default */
+        position: fixed;
+        z-index: 9999; /* Sits on top of everything */
+        padding-top: 50px;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.95); /* Black background */
+    }
+
+    /* The Image inside the modal */
+    .lightbox-content {
+        margin: auto;
+        display: block;
+        width: 80%;
+        max-width: 1000px;
+        max-height: 85vh; /* Prevents image from being too tall */
+        object-fit: contain;
+        border: 3px solid rgb(189, 186, 186);
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        animation-name: zoom;
+        animation-duration: 0.4s;
+    }
+
+    /* Caption text */
+    #lightboxCaption {
+        margin: auto;
+        display: block;
+        width: 80%;
+        max-width: 700px;
+        text-align: center;
+        color: #ccc;
+        padding: 10px 0;
+        font-size: 20px;
+        font-family: sans-serif;
+    }
+
+    /* Close Button (X) */
+    .close-btn {
+        position: absolute;
+        top: 15px;
+        right: 35px;
+        color: #f1f1f1;
+        font-size: 50px;
+        font-weight: bold;
+        transition: 0.3s;
+        cursor: pointer;
+    }
+
+    .close-btn:hover,
+    .close-btn:focus {
+        color: #bbb;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    /* Zoom Animation */
+    @keyframes zoom {
+      from {transform:scale(0)}
+      to {transform:scale(1)}
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .slide img { height: 350px; }
+      .nav-btn { width: 48px; height: 48px; font-size: 1.2rem; }
+      .gallery { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+      .card { height: 260px; }
+      .header h1 { font-size: 2rem; }
+      .theme-toggle { top: 15px; right: 15px; width: 50px; height: 25px; }
+      .toggle-slider { width: 19px; height: 19px; }
+      .dark-theme .toggle-slider { transform: translateX(25px); }
+      .lightbox-content { width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      .carousel-section { padding: 24px; }
+      .slide img { height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light theme">
+    <div class="toggle-slider">
+      <span id="toggleIcon">☀️</span>
+    </div>
+  </button>
+
+  <div class="container">
+    <div class="header">
+      <h1>Annual Athletic Meet</h1>
+      <p>
+        The Annual Athletic Meet is a celebration of strength, discipline, and sportsmanship.
+        Students showcase their athletic skills through track and field events, team competitions,
+        and fitness challenges. The event promotes physical excellence, teamwork, and a healthy
+        competitive spirit, inspiring participants to strive for personal bests both on and off the field.
+      </p>
+    </div>
+
+    <style>
+  hr.animated-rule{
+    height:3px;
+    border:0;
+    background:linear-gradient(90deg,transparent,#040847,transparent);
+    animation:expandGlow 1.2s ease-out;
+  }
+  @keyframes expandGlow{
+    from{transform:scaleX(0)}
+    to{transform:scaleX(1)}
+  }
+</style>
+
+<hr class="animated-rule">
+
+
+    <style>
+      .header {
+        text-align: center;
+        margin: 20px auto 40px auto;
+        max-width: 900px;
+        padding: 15px;
+        animation: fadeInUp 1.2s ease-out;
+      }
+
+      .header h1 {
+        font-weight: 800;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        line-height: 1.2;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 50%, #20143b 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 4px 20px rgba(47, 51, 56, 0.3);
+        letter-spacing: -0.5px;
+      }
+
+      .header p {
+        font-size: clamp(1rem, 2.1vw, 1.1rem);
+        line-height: 1.4;
+        opacity: 0.85;
+        font-weight: 400;
+        text-align: center;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 20px;
+        color: inherit;
+      }
+
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (max-width: 768px) {
+        .header { margin: 30px auto 50px auto; padding: 15px; }
+        .header h1 { margin-bottom: 16px; letter-spacing: -0.3px; }
+        .header p { padding: 0 10px; }
+      }
+
+      @media (max-width: 480px) {
+        .header { margin: 20px auto 40px auto; padding: 10px; }
+      }
+    </style>
+
+    <section class="panel carousel-section">
+      <h2 class="carousel-title">
+         Annual Athletic Meet Highlights
+         <span class="full-underline extra-wide"></span>
+      </h2>
+
+      <style>
+        .carousel-title {
+            text-align: center;
+            font-size: 2rem;
+            margin: 8px 0 24px 0;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .full-underline {
+            display: block;
+            width: 180px;
+            height: 3px;
+            background: var(--accent);
+            margin: 8px auto 0;
+            border-radius: 2px;
+            animation: expandFull 1.4s ease-out;
+        }
+
+        .full-underline.extra-wide {
+            width: 420px;
+        }
+
+        @keyframes expandFull {
+            0% { width: 0; opacity: 0; }
+            100% { width: 420px; opacity: 1; }
+        }
+      </style>
+
+
+      <div class="carousel">
+        <div class="carousel-container">
+          <div class="carousel-slides" id="carouselSlides">
+            <div class="slide">
+              <img src="./galleries/annualAthleticMeet/main/pics_1.png" alt="Annual Athletic Meet Inauguration" onerror="this.src='https://picsum.photos/1100/480?random=1'">
+              <div class="slide-content">
+                <h3>Grand Inauguration</h3>
+                <p>The festive opening ceremony of the Annual Athletic Meet, celebrated with balloons and joy.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/annualAthleticMeet/main/pics_24.png" alt="March Past Parade" onerror="this.src='https://picsum.photos/1100/480?random=2'">
+              <div class="slide-content">
+                <h3>Discipline & Unity</h3>
+                <p>Students displaying perfect coordination and discipline during the ceremonial March Past.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/annualAthleticMeet/main/pics_21.png" alt="Lezim Cultural Performance" onerror="this.src='https://picsum.photos/1100/480?random=3'">
+              <div class="slide-content">
+                <h3>Cultural Display</h3>
+                <p>A vibrant performance of the traditional Lezim dance, showcasing rhythm and energy.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/annualAthleticMeet/main/pics_22.png" alt="Track and Field Race" onerror="this.src='https://picsum.photos/1100/480?random=4'">
+              <div class="slide-content">
+                <h3>Track Action of Boys</h3>
+                <p>Athletes showcasing speed, determination, and sportsmanship on the track.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/annualAthleticMeet/main/pics_4.png" alt="Track and Field Race" onerror="this.src='https://picsum.photos/1100/480?random=4'">
+              <div class="slide-content">
+                <h3>Track Action of Girls</h3>
+                <p>Athletes showcasing speed, determination, and sportsmanship on the track.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/annualAthleticMeet/main/pics_9.png" alt="Award Ceremony" onerror="this.src='https://picsum.photos/1100/480?random=5'">
+              <div class="slide-content">
+                <h3>Celebrating Champions</h3>
+                <p>Honoring the winners with medals on the victory podium for their outstanding performance.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="./galleries/annualAthleticMeet/main/pics_2.png" alt="Felicitation of Chief Guest" onerror="this.src='https://picsum.photos/1100/480?random=6'">
+              <div class="slide-content">
+                <h3>Honoring the Guest</h3>
+                <p>Felicitating our esteemed Chief Guest with a token of appreciation and gratitude.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="nav-btn prev-btn" onclick="changeSlide(-1)">❮</button>
+        <button class="nav-btn next-btn" onclick="changeSlide(1)">❯</button>
+      </div>
+      <div class="carousel-dots" id="carouselDots"></div>
+    </section>
+
+    <br>
+
+<style>
+  hr.animated-rule{
+    height:3px;
+    border:0;
+    background:linear-gradient(90deg,transparent,#0a16b8,transparent);
+    animation:expandGlow 1.2s ease-out;
+  }
+  @keyframes expandGlow{
+    from{transform:scaleX(0)}
+    to{transform:scaleX(1)}
+  }
+</style>
+
+<hr class="animated-rule">
+
+<br>
+
+    <section class="panel" style="padding: 28px 28px 32px 28px;">
+      <h2 class="section-title">Distinguished Guests</h2>
+      <p style="text-align:center; margin-bottom:20px;">Welcoming our honorable chief guests and faculty members.</p>
+      <div class="gallery">
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Welcome</span>
+          <img src="./galleries/annualAthleticMeet/guest/pics_29.png" alt="Grand Ceremonial Welcome" onerror="this.src='https://picsum.photos/600/450?random=29'">
+          <figcaption class="overlay">
+            <h4>Grand Ceremonial Welcome</h4>
+            <p>A traditional red-carpet welcome for the Chief Guest and dignitaries as they arrive at the venue.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Inauguration</span>
+          <img src="./galleries/annualAthleticMeet/guest/pics_19.png" alt="Festive Inauguration" onerror="this.src='https://picsum.photos/600/450?random=19'">
+          <figcaption class="overlay">
+            <h4>Festive Inauguration</h4>
+            <p>Celebrating the spirit of the Annual Athletic Meet with a colorful balloon release and the unveiling of the event name.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Guests</span>
+          <img src="./galleries/annualAthleticMeet/guest/pics_28.png" alt="Esteemed Judges and Guests" onerror="this.src='https://picsum.photos/600/450?random=28'">
+          <figcaption class="overlay">
+            <h4>Esteemed Judges & Guests</h4>
+            <p>Our respected women dignitaries and judges gracing the dais to oversee the athletic events.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Chief Guests</span>
+          <img src="./galleries/annualAthleticMeet/guest/pics_27.png" alt="Esteemed Judges and Guests" onerror="this.src='https://picsum.photos/600/450?random=28'">
+          <figcaption class="overlay">
+            <h4>Esteemed Judges & Guests</h4>
+            <p>Our respected dignitaries and judges gracing the dais to oversee the athletic events.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+<br>
+
+<style>
+  hr.animated-rule{
+    height:3px;
+    border:0;
+    background:linear-gradient(90deg,transparent,#0a16b8,transparent);
+    animation:expandGlow 1.2s ease-out;
+  }
+  @keyframes expandGlow{
+    from{transform:scaleX(0)}
+    to{transform:scaleX(1)}
+  }
+</style>
+
+<hr class="animated-rule">
+
+<br>
+
+    <section class="panel" style="padding: 28px 28px 32px 28px;">
+      <h2 class="section-title">Felicitation of Dignitaries</h2>
+      <p style="text-align:center; margin-bottom:20px;">Honoring our esteemed guests with floral tributes and mementos as a token of our gratitude.</p>
+      <div class="gallery">
+        
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Gratitude</span>
+          <img src="./galleries/annualAthleticMeet/Felicitation/pics_11.png" alt="Floral Felicitation" onerror="this.src='https://picsum.photos/600/450?random=1'">
+          <figcaption class="overlay">
+            <h4>Floral Welcome</h4>
+            <p>Welcoming our special guest with a floral bouquet as a mark of respect.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Tradition</span>
+          <img src="./galleries/annualAthleticMeet/Felicitation/pics_12.png" alt="Traditional Welcome" onerror="this.src='https://picsum.photos/600/450?random=2'">
+          <figcaption class="overlay">
+            <h4>Traditional Welcome</h4>
+            <p>Honoring the Guest of Honor with a bouquet and traditional warm wishes.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Greeting</span>
+          <img src="./galleries/annualAthleticMeet/Felicitation/pics_15.png" alt="Guest Greeting" onerror="this.src='https://picsum.photos/600/450?random=3'">
+          <figcaption class="overlay">
+            <h4>Guest Greeting</h4>
+            <p>Extending a warm welcome to our distinguished guest with flowers.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Memento</span>
+          <img src="./galleries/annualAthleticMeet/Felicitation/pics_14.png" alt="Presentation of Memento" onerror="this.src='https://picsum.photos/600/450?random=4'">
+          <figcaption class="overlay">
+            <h4>Token of Appreciation</h4>
+            <p>Presenting a commemorative memento to honor the guest's presence and guidance.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="card" onclick="openFullView(this)">
+          <span class="badge">Honor</span>
+          <img src="./galleries/annualAthleticMeet/Felicitation/pics_13.png" alt="Felicitating Guest" onerror="this.src='https://picsum.photos/600/450?random=5'">
+          <figcaption class="overlay">
+            <h4>Guest of Honor</h4>
+            <p>Felicitating the dignitary with a special token of gratitude for their valuable time.</p>
+          </figcaption>
+        </figure>
+
+      </div>
+    </section>
+
+<br>
+
+<style>
+  hr.animated-rule{
+    height:3px;
+    border:0;
+    background:linear-gradient(90deg,transparent,#0a16b8,transparent);
+    animation:expandGlow 1.2s ease-out;
+  }
+  @keyframes expandGlow{
+    from{transform:scaleX(0)}
+    to{transform:scaleX(1)}
+  }
+</style>
+
+<hr class="animated-rule">
+
+<br>
+
+    <section class="panel" style="padding: 28px 28px 32px 28px;">
+      <h2 class="section-title">Inaugural Speech</h2>
+      <p style="text-align:center; margin-bottom:20px;">Inspiring words of wisdom and motivation delivered by our Guest of Honor to encourage the spirit of sportsmanship among the athletes.</p>
+ <div class="gallery">
+    
+    <figure class="card" onclick="openFullView(this)">
+      <span class="badge">Principal</span>
+      <img src="./galleries/annualAthleticMeet/Speech/pics_16.png" alt="Principal Address" onerror="this.src='https://picsum.photos/600/450?random=1'">
+      <figcaption class="overlay">
+        <h4>Principal's Address</h4>
+        <p>The College Principal delivering the welcome speech and motivating the students.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="card" onclick="openFullView(this)">
+      <span class="badge">Guest of Honor</span>
+      <img src="./galleries/annualAthleticMeet/Speech/pics_18.png" alt="Guest Speech" onerror="this.src='https://picsum.photos/600/450?random=2'">
+      <figcaption class="overlay">
+        <h4>Guest of Honor's Speech</h4>
+        <p>Sharing valuable insights and encouraging the participants to strive for excellence.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="card" onclick="openFullView(this)">
+      <span class="badge">Chief Guest</span>
+      <img src="./galleries/annualAthleticMeet/Speech/pics_17.png" alt="Chief Guest Address" onerror="this.src='https://picsum.photos/600/450?random=3'">
+      <figcaption class="overlay">
+        <h4>Chief Guest's Message</h4>
+        <p>An inspiring address by the Chief Guest on the importance of discipline and sportsmanship.</p>
+      </figcaption>
+    </figure>
+
+  </div>
+    </section>
+
+    
+    <br>
+
+<style>
+  hr.animated-rule{
+    height:3px;
+    border:0;
+    background:linear-gradient(90deg,transparent,#0a16b8,transparent);
+    animation:expandGlow 1.2s ease-out;
+  }
+  @keyframes expandGlow{
+    from{transform:scaleX(0)}
+    to{transform:scaleX(1)}
+  }
+</style>
+
+<hr class="animated-rule">
+
+<br>
+
+    <section class="panel" style="padding: 28px 28px 32px 28px;">
+      <h2 class="section-title">March Past Parade</h2>
+      <p style="text-align:center; margin-bottom:20px;">A spectacular display of discipline, coordination, and unity as the student squads march with pride and precision.</p>
+<div class="gallery">
+
+    <figure class="card" onclick="openFullView(this)">
+      <span class="badge">Blue House</span>
+      <img src="./galleries/annualAthleticMeet/MarchPast/pics_24.png" alt="Blue Squad March" onerror="this.src='https://picsum.photos/600/450?random=1'">
+      <figcaption class="overlay">
+        <h4>Blue Squad Contingent</h4>
+        <p>Led by the flag bearer, the Blue House demonstrates perfect synchronization.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="card" onclick="openFullView(this)">
+      <span class="badge">Green House</span>
+      <img src="./galleries/annualAthleticMeet/MarchPast/pics_22.png" alt="Green Squad March" onerror="this.src='https://picsum.photos/600/450?random=2'">
+      <figcaption class="overlay">
+        <h4>Green Squad Formation</h4>
+        <p>The Green House marching with pride, discipline, and high spirits.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="card" onclick="openFullView(this)">
+      <span class="badge">Orange House</span>
+      <img src="./galleries/annualAthleticMeet/MarchPast/pics_26.png" alt="Orange Squad March" onerror="this.src='https://picsum.photos/600/450?random=3'">
+      <figcaption class="overlay">
+        <h4>Orange Squad Discipline</h4>
+        <p>A display of unity and coordination by the Orange House contingent.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="card" onclick="openFullView(this)">
+      <span class="badge">Pink House</span>
+      <img src="./galleries/annualAthleticMeet/MarchPast/pics_23.png" alt="Pink Squad March" onerror="this.src='https://picsum.photos/600/450?random=4'">
+      <figcaption class="overlay">
+        <h4>Pink Squad Unity</h4>
+        <p>The Pink House team marching in perfect rhythm and formation.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="card" onclick="openFullView(this)">
+      <span class="badge">Grand Parade</span>
+      <img src="./galleries/annualAthleticMeet/MarchPast/pics_25.png" alt="Grand Parade Overview" onerror="this.src='https://picsum.photos/600/450?random=5'">
+      <figcaption class="overlay">
+        <h4>Ceremonial Parade</h4>
+        <p>All houses coming together under the National Flag for the grand salute.</p>
+      </figcaption>
+    </figure>
+
+  </div>
+    </section>
+<br>
+
+<style>
+  hr.animated-rule{
+    height:3px;
+    border:0;
+    background:linear-gradient(90deg,transparent,#0a16b8,transparent);
+    animation:expandGlow 1.2s ease-out;
+  }
+  @keyframes expandGlow{
+    from{transform:scaleX(0)}
+    to{transform:scaleX(1)}
+  }
+</style>
+
+<hr class="animated-rule">
+
+<br>
+
+    <section class="panel" style="padding: 28px 28px 32px 28px;">
+      <h2 class="section-title">Squad Formation</h2>
+      <p style="text-align:center; margin-bottom:20px;">Showcasing physical strength, balance, and impeccable teamwork through synchronized formations and gymnastic displays.</p>
+      <div class="gallery">
+
+  <figure class="card" onclick="openFullView(this)">
+    <span class="badge">Pink House</span>
+    <img src="./galleries/annualAthleticMeet/Squad Formation/pics_5.png" alt="Pink House Squad March">
+    <figcaption class="overlay">
+      <h4>Pink House Contingent</h4>
+      <p>The Pink House squad leading the march with confidence and discipline.</p>
+    </figcaption>
+  </figure>
+
+  <figure class="card" onclick="openFullView(this)">
+    <span class="badge">Yellow House</span>
+    <img src="./galleries/annualAthleticMeet/Squad Formation/pics_6.png" alt="Red House Squad March">
+    <figcaption class="overlay">
+      <h4>Yellow House Contingent</h4>
+      <p>Yellow House marching in perfect coordination and strong team spirit.</p>
+    </figcaption>
+  </figure>
+
+  <figure class="card" onclick="openFullView(this)">
+    <span class="badge">Green House</span>
+    <img src="./galleries/annualAthleticMeet/Squad Formation/pics_7.png" alt="Blue House Squad March">
+    <figcaption class="overlay">
+      <h4>Green House Contingent</h4>
+      <p>The Green House squad displaying unity, balance, and precision.</p>
+    </figcaption>
+  </figure>
+
+</div>
+
+    </section>
+<br>
+
+<style>
+  hr.animated-rule{
+    height:3px;
+    border:0;
+    background:linear-gradient(90deg,transparent,#0a16b8,transparent);
+    animation:expandGlow 2.2s ease-out;
+  }
+  @keyframes expandGlow{
+    from{transform:scaleX(0)}
+    to{transform:scaleX(1)}
+  }
+</style>
+
+<hr class="animated-rule">
+
+<br>
+
+
+   <section class="panel" style="padding: 28px 28px 32px 28px;">
+  <h2 class="section-title">Sports Events Highlights</h2>
+  <p style="text-align:center; margin-bottom:20px;">
+    Capturing thrilling moments of speed, strength, and determination as athletes compete across track and field events.
+  </p>
+<div class="gallery">
+
+  <figure class="card" onclick="openFullView(this)">
+    <span class="badge">100m Sprint</span>
+    <img src="./galleries/annualAthleticMeet/Sports/pics_2.png" alt="Men Sprint Race">
+    <figcaption class="overlay">
+      <h4>Men’s Sprint Heat</h4>
+      <p>A high-speed sprint as athletes push for an early lead on the track.</p>
+    </figcaption>
+  </figure>
+
+  <figure class="card" onclick="openFullView(this)">
+    <span class="badge">Girls Race</span>
+    <img src="./galleries/annualAthleticMeet/Sports/pics_4.png" alt="Girls Track Event">
+    <figcaption class="overlay">
+      <h4>Girls Track Event</h4>
+      <p>Young athletes competing fiercely with determination and focus.</p>
+    </figcaption>
+  </figure>
+
+  <figure class="card" onclick="openFullView(this)">
+    <span class="badge">Middle Distance</span>
+    <img src="./galleries/annualAthleticMeet/Sports/pics_8.png" alt="Middle Distance Race">
+    <figcaption class="overlay">
+      <h4>Endurance Run</h4>
+      <p>Runners maintaining pace and stamina during a competitive race.</p>
+    </figcaption>
+  </figure>
+
+  <figure class="card" onclick="openFullView(this)">
+    <span class="badge">Final Sprint</span>
+    <img src="./galleries/annualAthleticMeet/Sports/pics_10.png" alt="Sprint Finish Line">
+    <figcaption class="overlay">
+      <h4>Race to the Finish</h4>
+      <p>A thrilling finish as athletes sprint towards the finish line.</p>
+    </figcaption>
+  </figure>
+
+  <figure class="card" onclick="openFullView(this)">
+  <span class="badge">Lezim</span>
+  <img src="./galleries/annualAthleticMeet/Sports/pics_21.png" alt="Lezim Performance">
+  <figcaption class="overlay">
+    <h4>Traditional Lezim Performance</h4>
+    <p>Participants performing Lezim with synchronized steps and rhythmic movements.</p>
+  </figcaption>
+</figure>
+
+
+</div>
+
+    </section>
+  </div>
+
+  <div id="myLightbox" class="lightbox-modal" onclick="closeFullView()">
+    <span class="close-btn" onclick="closeFullView()">&times;</span>
+    <img class="lightbox-content" id="img01">
+    <div id="lightboxCaption"></div>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const totalSlides = 7;
+
+    // Theme Toggle Functionality
+    const themeToggle = document.getElementById('themeToggle');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const body = document.body;
+
+    // Check for saved theme preference or default to light
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    
+    if (currentTheme === 'dark') {
+      body.classList.add('dark-theme');
+      toggleIcon.textContent = '🌙';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark-theme');
+      
+      if (body.classList.contains('dark-theme')) {
+        toggleIcon.textContent = '🌙';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        toggleIcon.textContent = '☀️';
+        localStorage.setItem('theme', 'light');
+      }
+    });
+
+    // Carousel Functions
+    function initCarousel() {
+      const dots = document.getElementById('carouselDots');
+      for (let i = 0; i < totalSlides; i++) {
+        const d = document.createElement('div');
+        d.className = 'dot' + (i === 0 ? ' active' : '');
+        d.onclick = () => goToSlide(i);
+        dots.appendChild(d);
+      }
+      startAutoPlay();
+    }
+
+    function updateCarousel() {
+      const slides = document.getElementById('carouselSlides');
+      const dots = document.querySelectorAll('.dot');
+      slides.style.transform = `translateX(-${currentSlide * 100}%)`;
+      dots.forEach((dot, idx) => dot.classList.toggle('active', idx === currentSlide));
+    }
+
+    function changeSlide(dir) {
+      currentSlide += dir;
+      if (currentSlide >= totalSlides) currentSlide = 0;
+      if (currentSlide < 0) currentSlide = totalSlides - 1;
+      updateCarousel();
+    }
+
+    function goToSlide(i) {
+      currentSlide = i;
+      updateCarousel();
+    }
+
+    // Auto-play functionality
+    let timer;
+    function startAutoPlay() {
+      timer = setInterval(() => changeSlide(1), 4200);
+    }
+    function stopAutoPlay() {
+      clearInterval(timer);
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', initCarousel);
+    document.querySelector('.carousel').addEventListener('mouseenter', stopAutoPlay);
+    document.querySelector('.carousel').addEventListener('mouseleave', startAutoPlay);
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+      if (e.key === 'ArrowRight') changeSlide(1);
+    });
+
+    // Touch support
+    let sx = 0, ex = 0;
+    document.querySelector('.carousel').addEventListener('touchstart', (e) => {
+      sx = e.changedTouches[0].screenX;
+    });
+    document.querySelector('.carousel').addEventListener('touchend', (e) => {
+      ex = e.changedTouches[0].screenX;
+      if (ex < sx - 50) changeSlide(1);
+      if (ex > sx + 50) changeSlide(-1);
+    });
+
+    // --- NEW LIGHTBOX FUNCTIONS ---
+    function openFullView(element) {
+        var modal = document.getElementById("myLightbox");
+        var modalImg = document.getElementById("img01");
+        var captionText = document.getElementById("lightboxCaption");
+        
+        // Find the image inside the clicked card
+        var img = element.querySelector("img");
+        
+        // Find the title (h4) inside the clicked card for the caption
+        var title = element.querySelector("h4");
+
+        if (img) {
+            modal.style.display = "block";
+            modalImg.src = img.src; // Set the popup image to the clicked image
+            
+            // Set caption if a title exists
+            if (title) {
+                captionText.innerHTML = title.innerText;
+            } else {
+                captionText.innerHTML = img.alt;
+            }
+        }
+    }
+
+    function closeFullView() {
+        var modal = document.getElementById("myLightbox");
+        modal.style.display = "none";
+    }
+  </script>
+</body>
+</html>
